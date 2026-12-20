@@ -66,6 +66,7 @@ def main():
         print(f"  {'PASS' if ok else 'FAIL'}  {case_id}  {expectation}")
 
     print(f"\n{passed} passed, {failed} failed")
+    print(agent.usage_line())
     sys.exit(1 if failed else 0)
 
 

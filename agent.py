@@ -10,6 +10,10 @@ import tools
 MODEL = "claude-sonnet-5-5"  # change if your account uses another model
 MAX_STEPS = 8
 
+# Price in USD per million tokens (Sonnet 5.5: $2 in / $10 out). Check Anthropic's pricing page.
+PRICE_IN, PRICE_OUT = 2.00, 10.00
+USAGE = {"calls": 0, "input": 0, "output": 0}
+
 SYSTEM = (
     "You triage customer support cases. Look up the account, search the knowledge base, "
     "then create exactly one follow-up task with a priority. Gold tier or business-blocking "
@@ -23,7 +27,10 @@ logging.basicConfig(
 )
 log = logging.getLogger("agent")
 
-
+def usage_line() -> str:
+    cost = (USAGE["input"] * PRICE_IN + USAGE["output"] * PRICE_OUT) / 1_000_000
+    return (f"Usage: {USAGE['calls']} API calls, {USAGE['input']} input tokens, "
+            f"{USAGE['output']} output tokens, about ${cost:.4f}")
 def run_tool(name: str, args: dict):
     """Run a tool; return (content, is_error). Never raises, so the agent can recover."""
     try:
@@ -46,6 +53,9 @@ def triage(case: dict) -> str:
             model=MODEL, max_tokens=1024, system=SYSTEM,
             tools=tools.SCHEMAS, messages=messages,
         )
+        USAGE["calls"] += 1
+        USAGE["input"] += resp.usage.input_tokens
+        USAGE["output"] += resp.usage.output_tokens
         log.info("step %d stop_reason=%s", step, resp.stop_reason)
         if resp.stop_reason != "tool_use":
             return "".join(b.text for b in resp.content if b.type == "text")
@@ -74,3 +84,4 @@ if __name__ == "__main__":
         sys.exit(1)
     print(triage(case))
     print("Tasks created:", tools.TASKS)
+    print(usage_line())
