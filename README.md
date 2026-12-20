@@ -28,3 +28,17 @@ Every model call, tool call and result is written to `agent.log`.
 
 <img width="1110" height="751" alt="image" src="https://github.com/user-attachments/assets/6c8f6f87-6da5-4e72-aa21-774ffaefa9fd" />
 
+## What I learned
+- Claude decides which tools to call; my code runs them and returns the results in a loop with a step limit.
+- Tool failures are returned to the model as errors, not raised, so the agent can recover (see the C-1003 run).
+- Logging every step makes the agent's decisions easy to debug.
+
+## Limitations
+- Uses mock data, not a real Salesforce org.
+- No automated tests yet.
+
+## Next steps
+- Eval harness with test cases (priority rules, no invented account data, one task per case)
+- Cost tracking per run
+- Real Salesforce REST tools against a Developer Edition org
+
