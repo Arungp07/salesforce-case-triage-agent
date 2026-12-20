@@ -1,0 +1,16 @@
+{
+  "accounts": [
+    {"id": "001A", "name": "Acme Corp", "tier": "Gold", "open_cases": 2, "owner": "Jordan Lee"},
+    {"id": "001B", "name": "Globex Inc", "tier": "Standard", "open_cases": 0, "owner": "Sam Patel"}
+  ],
+  "articles": [
+    {"id": "KA-1", "title": "Reset a locked user password", "body": "Admins can unlock a user from Setup > Users. Users can use Forgot Password on the login page."},
+    {"id": "KA-2", "title": "Fix failed invoice sync to SAP", "body": "Check the middleware queue, confirm the SAP credentials have not expired, then retry the failed batch."},
+    {"id": "KA-3", "title": "Export report to Excel is blank", "body": "Remove unsupported formula fields from the report or export as a details-only report."}
+  ],
+  "cases": [
+    {"id": "C-1001", "account": "Acme Corp", "subject": "Invoices not reaching SAP since Monday", "description": "Our invoice sync has been failing for two days. Finance is blocked on month-end close."},
+    {"id": "C-1002", "account": "Globex Inc", "subject": "Cannot log in", "description": "I am locked out after too many password attempts."},
+    {"id": "C-1003", "account": "ACC-999", "subject": "Cannot log in", "description": "I am locked out after too many password attempts."}
+  ]
+}
