@@ -21,3 +21,5 @@ Every model call, tool call and result is written to `agent.log`.
 ## Next
 - Replace mock tools with Salesforce REST calls
 - Add an evaluation harness with test cases
+
+<img width="1121" height="661" alt="image" src="https://github.com/user-attachments/assets/3f096f64-ea1b-4952-b955-8a230b221b40" />
