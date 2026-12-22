@@ -63,3 +63,13 @@ SCHEMAS = [
         },
     },
 ]
+# --- Salesforce mode: set USE_SALESFORCE=1 to use a real org instead of the mock data ---
+import os
+
+if os.environ.get("USE_SALESFORCE") == "1":
+    import salesforce_tools as _sf
+
+    _sf.TASKS = TASKS  # share the list of created tasks (evals read it)
+    REGISTRY["lookup_account"] = _sf.lookup_account
+    REGISTRY["create_task"] = _sf.create_task
+    DATA["cases"] = _sf.load_cases()
