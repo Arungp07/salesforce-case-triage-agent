@@ -15,19 +15,22 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 python -m venv .venv
 .venv\Scripts\activate          # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-set ANTHROPIC_API_KEY=your_key  # Mac/Linux: export ANTHROPIC_API_KEY=your_key
+$env:ANTHROPIC_API_KEY="your_key"   # Mac/Linux: export ANTHROPIC_API_KEY=your_key
 python agent.py C-1001
+python evals.py        # 9 checks across 3 cases (small API cost)
 ```
 Every model call, tool call and result is written to `agent.log`.
 
 ## Layout
 - `agent.py` - the tool-use loop, error handling, logging
-- `tools.py` - tool functions and the schemas Claude sees (mock data now, Salesforce REST next)
+- `tools.py` - tool functions and the schemas Claude sees (mock data by default)
+- `salesforce_tools.py` - Salesforce REST versions of the tools (used when `USE_SALESFORCE=1`)
+- `evals.py` - eval harness: 9 checks across 3 cases, prints pass/fail and cost
 - `data/mock_data.json` - sample accounts, articles and cases
 
-## Next
-- Replace mock tools with Salesforce REST calls
-- Add an evaluation harness with test cases
+## Example runs
+
+Terminal output of agent runs: each tool call, the final triage summary and the token cost.
 
 <img width="1121" height="661" alt="image" src="https://github.com/user-attachments/assets/3f096f64-ea1b-4952-b955-8a230b221b40" />
 
@@ -41,13 +44,13 @@ Every model call, tool call and result is written to `agent.log`.
 - Logging every step makes the agent's decisions easy to debug.
 
 ## Limitations
-- Uses mock data, not a real Salesforce org.
-- No automated tests yet.
+- Knowledge search is simple keyword matching (RAG is next)
+- Small eval set; keyword checks can be flaky
 
 ## Next steps
-- Eval harness with test cases (priority rules, no invented account data, one task per case)
-- Cost tracking per run
-- Real Salesforce REST tools against a Developer Edition org
+- RAG with a vector database
+- An MCP server exposing the tools
+- Tracing and observability
 
 
 ## Salesforce mode
@@ -64,10 +67,3 @@ Setup:
 
 The agent looks up the account, searches knowledge articles, and creates a Task on the case:
 <img width="1900" height="781" alt="image" src="https://github.com/user-attachments/assets/e9c5cb07-4115-4795-9ffc-cee847db3bba" />
-
-Knowledge search is simple keyword matching (RAG is next)
-Small eval set; keyword checks can be flaky
-
-RAG with a vector database
-An MCP server exposing the tools
-Tracing and observability
