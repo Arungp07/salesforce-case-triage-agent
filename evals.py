@@ -65,7 +65,7 @@ def main():
         failed += not ok
         print(f"  {'PASS' if ok else 'FAIL'}  {case_id}  {expectation}")
         if not ok and not isinstance(outcome, str):
-                print("        summary was:", outcome[0][:300].replace("\n", " "))
+            print("        summary was:", outcome[0][:300].replace("\n", " "))
 
     print(f"\n{passed} passed, {failed} failed")
     print(agent.usage_line())
