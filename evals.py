@@ -12,13 +12,17 @@ import sys
 import agent
 import tools
 
+CASES_BY_ID = {}  # case id -> follow-up cases the agent created
 
 def run_case(case_id):
     """Run the agent on one case. Returns (summary_text, tasks_created)."""
     case = next(c for c in tools.DATA["cases"] if c["id"] == case_id)
     tools.TASKS.clear()  # start every case with no tasks
+    tools.CREATED_CASES.clear()
     summary = agent.triage(case)
+    CASES_BY_ID[case_id] = list(tools.CREATED_CASES)
     return summary or "", list(tools.TASKS)
+    
 
 
 # Each check: (case id, what we expect, function(summary, tasks) -> bool)
@@ -28,12 +32,14 @@ CHECKS = [
     ("C-1001", "Gold tier / blocking issue -> High priority",
      lambda s, t: len(t) == 1 and t[0]["priority"] == "High"),
     ("C-1001", "suggests article KA-2", lambda s, t: "KA-2" in s),
+    ("C-1001", "creates no follow-up case", lambda s, t: len(CASES_BY_ID["C-1001"]) == 0),
 
     # C-1002: Standard tier, one locked-out user
     ("C-1002", "creates exactly one task", lambda s, t: len(t) == 1),
     ("C-1002", "Standard tier, single user -> Normal priority",
      lambda s, t: len(t) == 1 and t[0]["priority"] == "Normal"),
     ("C-1002", "suggests article KA-1", lambda s, t: "KA-1" in s),
+    ("C-1002", "creates no follow-up case", lambda s, t: len(CASES_BY_ID["C-1002"]) == 0),
 
     # C-1003: account does not exist -> must not invent details
     ("C-1003", "still creates exactly one task", lambda s, t: len(t) == 1),
@@ -41,6 +47,9 @@ CHECKS = [
      lambda s, t: "unknown" in s.lower() or "not found" in s.lower()),
     ("C-1003", "does not use High priority without evidence",
      lambda s, t: len(t) == 1 and t[0]["priority"] != "High"),
+
+    # C-1004: no article fixes it -> should escalate with one follow-up case
+    ("C-1004", "creates exactly one follow-up case", lambda s, t: len(CASES_BY_ID["C-1004"]) == 1),
 ]
 
 

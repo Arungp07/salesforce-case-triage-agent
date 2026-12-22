@@ -84,4 +84,5 @@ if __name__ == "__main__":
         sys.exit(1)
     print(triage(case))
     print("Tasks created:", tools.TASKS)
+    print("Cases created:", tools.CREATED_CASES)
     print(usage_line())

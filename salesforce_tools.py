@@ -121,5 +121,9 @@ def load_cases() -> list:
         for r in rows
     ]
 
+def create_case_ref(account, subject, description):
+    import new_case
+    ref, _ = new_case.create_case(account, subject, description)
+    return ref
 
 REGISTRY = {"lookup_account": lookup_account, "create_task": create_task}

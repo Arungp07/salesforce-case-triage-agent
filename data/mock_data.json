@@ -11,6 +11,12 @@
   "cases": [
     {"id": "C-1001", "account": "Acme Corp", "subject": "Invoices not reaching SAP since Monday", "description": "Our invoice sync has been failing for two days. Finance is blocked on month-end close."},
     {"id": "C-1002", "account": "Globex Inc", "subject": "Cannot log in", "description": "I am locked out after too many password attempts."},
-    {"id": "C-1003", "account": "ACC-999", "subject": "Cannot log in", "description": "I am locked out after too many password attempts."}
+    {"id": "C-1003", "account": "ACC-999", "subject": "Cannot log in", "description": "I am locked out after too many password attempts."},
+    {
+      "id": "C-1004",
+      "account": "Globex Inc",
+      "subject": "Barcode scanner firmware crashes on boot",
+      "description": "After last week's update, our warehouse barcode scanners crash on startup. About 40 devices affected."
+    }
   ]
 }

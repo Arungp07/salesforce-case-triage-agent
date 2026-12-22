@@ -63,11 +63,51 @@ SCHEMAS = [
         },
     },
 ]
+
+# --- create_case: write tool with a per-run limit ---
+CREATED_CASES = []
+MAX_NEW_CASES = 1  # guardrail: at most one new case per agent run
+
+
+def _mock_create_case(account, subject, description):
+    return f"C-{2000 + len(CREATED_CASES) + 1}"
+
+
+_case_backend = _mock_create_case  # Salesforce mode swaps this below
+
+
+def create_case(account: str, subject: str, description: str) -> dict:
+    if len(CREATED_CASES) >= MAX_NEW_CASES:
+        raise ValueError("Case limit reached for this run. Do not create more cases.")
+    ref = _case_backend(account, subject, description)
+    CREATED_CASES.append({"ref": ref, "account": account, "subject": subject})
+    return {"created": ref}
+
+
+REGISTRY["create_case"] = create_case
+SCHEMAS.append({
+    "name": "create_case",
+    "description": (
+        "Create a NEW follow-up case for engineering when the knowledge base has no fix. "
+        "Do NOT use it for the case being triaged (use create_task for that). "
+        "Do NOT use it when a knowledge article already solves the problem."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "account": {"type": "string"},
+            "subject": {"type": "string"},
+            "description": {"type": "string"},
+        },
+        "required": ["account", "subject", "description"],
+    },
+})
 # --- Salesforce mode: set USE_SALESFORCE=1 to use a real org instead of the mock data ---
 import os
 
 if os.environ.get("USE_SALESFORCE") == "1":
     import salesforce_tools as _sf
+    _case_backend = _sf.create_case_ref
 
     _sf.TASKS = TASKS  # share the list of created tasks (evals read it)
     REGISTRY["lookup_account"] = _sf.lookup_account
