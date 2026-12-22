@@ -65,9 +65,9 @@ Setup:
 The agent looks up the account, searches knowledge articles, and creates a Task on the case:
 <img width="1900" height="781" alt="image" src="https://github.com/user-attachments/assets/e9c5cb07-4115-4795-9ffc-cee847db3bba" />
 
-3. Update "Limitations"
+Knowledge search is simple keyword matching (RAG is next)
+Small eval set; keyword checks can be flaky
 
-Change "Uses mock data, not a real Salesforce org" to: Knowledge search is simple keyword matching (RAG is next).
-Change "No automated tests yet" to: Small eval set; keyword checks can be flaky.
-
-4. Update "Next steps" to: RAG with a vector database, an MCP server for the tools, tracing and observability. Remove "Cost tracking" and "Real Salesforce REST tools" from it, since they're done.
+RAG with a vector database
+An MCP server exposing the tools
+Tracing and observability
