@@ -113,3 +113,8 @@ if os.environ.get("USE_SALESFORCE") == "1":
     REGISTRY["lookup_account"] = _sf.lookup_account
     REGISTRY["create_task"] = _sf.create_task
     DATA["cases"] = _sf.load_cases()
+
+    # --- RAG: vector search for knowledge articles (set USE_RAG=0 for keyword search) ---
+if os.environ.get("USE_RAG", "1") == "1":
+    import rag
+    REGISTRY["search_knowledge"] = rag.search_knowledge

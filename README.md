@@ -10,6 +10,21 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 - Token usage and cost tracking per run
 - Mock data or a real Salesforce org
 
+## Retrieval (RAG)
+
+`search_knowledge` finds articles by meaning, not keywords. Articles are embedded and stored in a local Chroma vector database (`rag.py`). A minimum similarity score keeps unrelated questions from returning a wrong article.
+
+I measured it on 14 questions written in different words from the articles (`python retrieval_evals.py`, free, no API calls):
+
+| | Top-1 correct | Top-3 correct |
+|---|---|---|
+| Keyword search | 5/14 | 11/14 |
+| Vector search | 14/14 | 14/14 |
+
+Two out-of-scope questions (cafeteria menu, printer toner) are correctly rejected.
+
+Caveat: this is a small, self-written corpus of 14 short articles, so it shows the approach works, not how it scales. Set `USE_RAG=0` to switch back to keyword search.
+
 ## Run it
 ```bash
 python -m venv .venv
@@ -25,8 +40,12 @@ Every model call, tool call and result is written to `agent.log`.
 - `agent.py` - the tool-use loop, error handling, logging
 - `tools.py` - tool functions and the schemas Claude sees (mock data by default)
 - `salesforce_tools.py` - Salesforce REST versions of the tools (used when `USE_SALESFORCE=1`)
-- `evals.py` - eval harness: 9 checks across 3 cases, prints pass/fail and cost
+- `evals.py` - eval harness: 12 checks across 4 cases, prints pass/fail and cost
 - `data/mock_data.json` - sample accounts, articles and cases
+- `rag.py` - vector search over the knowledge base (Chroma)
+- `retrieval_evals.py` - compares keyword and vector search (no API calls)
+- `new_case.py` - creates a case in the Salesforce Developer org
+- `data/knowledge_base.json` - 14 fake support articles for retrieval
 
 ## Example runs
 
