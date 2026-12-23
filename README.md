@@ -6,9 +6,11 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 ## Features
 - Claude tool-use loop with a step limit
 - Logs every step; tool failures go back to the model so it can recover
-- Eval harness (9 checks across 3 cases)
+- Eval harness (12 checks across 4 cases)
 - Token usage and cost tracking per run
 - Mock data or a real Salesforce org
+- Retrieval over a vector database (Chroma), measured against keyword search
+- A guarded write action: `create_case` has a per-run limit and evals for when it should and shouldn't fire
 
 ## Retrieval (RAG)
 
