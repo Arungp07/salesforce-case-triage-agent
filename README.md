@@ -24,7 +24,7 @@ I measured it on 14 questions written in different words from the articles (`pyt
 | Keyword search | 5/14 | 11/14 |
 | Vector search | 14/14 | 14/14 |
 
-Two out-of-scope questions (cafeteria menu, printer toner) are correctly rejected.
+Out-of-scope questions: 3 of 4 correctly rejected. The miss ("handheld scanner app freezes...") returned a weak wrong article (score 0.304), because the lowest correct match in this set scores 0.301, so one score cutoff can't separate the two. In practice the agent reads the article and rejects it. A reranking step would be the proper fix.
 
 Caveat: this is a small, self-written corpus of 14 short articles, so it shows the approach works, not how it scales. Set `USE_RAG=0` to switch back to keyword search.
 

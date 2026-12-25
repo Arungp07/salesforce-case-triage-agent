@@ -26,6 +26,8 @@ QUESTIONS = [
 OUT_OF_SCOPE = [
     "what is on the cafeteria menu today",
     "how do I change the toner in the office printer",
+    "handheld scanner app freezes or closes unexpectedly when scanning",
+    "barcode scanner firmware crashes on boot after an update",
 ]
 
 
