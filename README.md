@@ -102,4 +102,4 @@ Register it with Claude Code (use your own paths):
 
 `python mcp_evals.py` checks that the server exposes exactly the intended tools and that results over MCP match direct calls (no API calls).
 
-Tested with Claude Code, in mock mode, with fake data.
+Tested with Claude Code and the Claude desktop app, in mock mode, with fake data.
