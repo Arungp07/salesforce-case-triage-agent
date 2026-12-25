@@ -46,7 +46,7 @@ SCHEMAS = [
     },
     {
         "name": "search_knowledge",
-        "description": "Search knowledge articles by keywords. Returns up to 3 matching articles.",
+        "description": "Search knowledge articles by meaning. Returns up to 3 matching articles with a similarity score. Returns an empty list if nothing is relevant.",
         "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
     },
     {

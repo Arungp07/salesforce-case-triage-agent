@@ -11,6 +11,7 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 - Mock data or a real Salesforce org
 - Retrieval over a vector database (Chroma), measured against keyword search
 - A guarded write action: `create_case` has a per-run limit and evals for when it should and shouldn't fire
+- MCP server exposing the agent's tools to any MCP client, with its own evals
 
 ## Retrieval (RAG)
 
@@ -48,6 +49,9 @@ Every model call, tool call and result is written to `agent.log`.
 - `retrieval_evals.py` - compares keyword and vector search (no API calls)
 - `new_case.py` - creates a case in the Salesforce Developer org
 - `data/knowledge_base.json` - 14 fake support articles for retrieval
+- `mcp_server.py` - MCP server exposing the agent's tools
+- `mcp_client_test.py` - small client that lists and calls the server's tools
+- `mcp_evals.py` - evals for the MCP server (no API calls)
 
 ## Example runs
 
@@ -71,7 +75,6 @@ Terminal output of agent runs: each tool call, the final triage summary and the 
 ## Next steps
 - RAG with a vector database
 - An MCP server exposing the tools
-- Tracing and observability
 
 
 ## Salesforce mode
@@ -88,3 +91,15 @@ Setup:
 
 The agent looks up the account, searches knowledge articles, and creates a Task on the case:
 <img width="1900" height="781" alt="image" src="https://github.com/user-attachments/assets/e9c5cb07-4115-4795-9ffc-cee847db3bba" />
+
+## MCP server
+
+`mcp_server.py` exposes three of the agent's tools (`lookup_account`, `search_knowledge`, `create_task`) over the Model Context Protocol, so any MCP client can call them. `create_case` is deliberately not exposed.
+
+Register it with Claude Code (use your own paths):
+
+    claude mcp add case-triage -- <path-to-venv>\Scripts\python.exe <path-to-project>\mcp_server.py
+
+`python mcp_evals.py` checks that the server exposes exactly the intended tools and that results over MCP match direct calls (no API calls).
+
+Tested with Claude Code, in mock mode, with fake data.
