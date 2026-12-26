@@ -6,7 +6,7 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 ## Features
 - Claude tool-use loop with a step limit
 - Logs every step; tool failures go back to the model so it can recover
-- Eval harness: 18 checks (12 rule-based, 4 model-graded, 2 self-tests for the judge)
+- Eval harness: 19 checks: 13 rule-based, 4 model-graded (an LLM judge fact-checks each summary), 2 judge self-tests
 - Token usage and cost tracking per run
 - Mock data or a real Salesforce org
 - Retrieval over a vector database (Chroma), measured against keyword search
@@ -54,6 +54,7 @@ Every model call, tool call and result is written to `agent.log`.
 - `mcp_evals.py` - evals for the MCP server (no API calls)
 - `judge.py` - LLM judge that fact-checks agent summaries against tool results
 - `trace_report.py` - reads run traces: cost, latency and tool errors (no API calls)
+- `new_case.py` — create a test case in the Developer org (optional --parent)
 
 ## Example runs
 
@@ -75,6 +76,21 @@ Terminal output of agent runs: each tool call, the final triage summary and the 
 Every run appends structured events to `traces/traces.jsonl` (model calls, tool calls, cost, latency). `python trace_report.py` summarises them.
 
 `evals.py` has rule-based checks plus model-graded checks: a second Claude call fact-checks each summary against what the tools actually returned. The judge is itself tested on a true and a false summary. The judge is a model, so it can be wrong or inconsistent; one check flipped between two runs of identical code.
+
+## Linked follow-up cases
+
+When no knowledge article fixes a problem, the agent can create one follow-up case with
+`create_case`. It passes `parent_case` (the case being triaged), and in Salesforce the new
+case gets a real `ParentId`. If the parent doesn't exist, the tool refuses and creates nothing.
+A limit of one new case per run is enforced in code.
+
+Found by the model-graded eval: an earlier version said the new case was "linked" when no link
+existed. The link is now real, and an eval checks it.
+
+The full eval suite runs in mock mode (no writes to Salesforce). The Salesforce link was
+verified by hand in a Developer Edition org with fake data.
+
+The judge also caught the agent claiming who would do a task, though tasks have no assignee; the prompt now forbids that.
 
 ## Limitations
 - Knowledge search is simple keyword matching (RAG is next)
