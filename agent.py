@@ -18,6 +18,8 @@ MAX_STEPS = 8
 # Price in USD per million tokens (Sonnet 5.5: $2 in / $10 out). Check Anthropic's pricing page.
 PRICE_IN, PRICE_OUT = 2.00, 10.00
 USAGE = {"calls": 0, "input": 0, "output": 0}
+# Tool calls and results of the most recent triage() run. The evals read this to fact-check summaries.
+LAST_RUN = {"tool_calls": []}
 
 # Tracing: one JSON line per event in traces/traces.jsonl. Set TRACING=0 to turn it off.
 TRACING = os.environ.get("TRACING", "1") == "1"
@@ -78,6 +80,7 @@ def triage(case: dict) -> str:
                    f"Subject: {case['subject']}\nDescription: {case['description']}",
     }]
 
+    LAST_RUN["tool_calls"] = []
     run_id = uuid.uuid4().hex[:8]
     started = time.perf_counter()
     run_input = run_output = steps_used = 0
@@ -116,6 +119,8 @@ def triage(case: dict) -> str:
                     t1 = time.perf_counter()
                     content, is_error = run_tool(block.name, block.input)
                     tool_ms = round((time.perf_counter() - t1) * 1000)
+                    LAST_RUN["tool_calls"].append({"tool": block.name, "args": block.input,
+                                                   "is_error": is_error, "result": content})
                     log.info("result error=%s %s", is_error, content[:200])
                     trace("tool_call", run_id=run_id, step=step, tool=block.name,
                           args=block.input, is_error=is_error, latency_ms=tool_ms,

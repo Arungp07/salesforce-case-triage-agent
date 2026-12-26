@@ -1,18 +1,22 @@
 """Eval harness for the Case Triage Agent.
 
-Runs the agent on each mock case, then checks the outcome with simple
-pass/fail rules. Checks look at the tasks the agent created (structured,
-reliable) and at key words in the summary (looser).
+Runs the agent on each mock case, then checks the outcome two ways:
+  1. Rule checks: simple pass/fail rules on the tasks created (reliable) and key words in the summary (looser).
+  2. Model-graded checks: a second Claude call (judge.py) fact-checks each summary against what the
+     agent's tools actually returned, and the judge itself is tested on a true and a false summary.
 
 Run:  python evals.py
-Cost: one agent run per case (a few cents in total).
+Cost: one agent run per case plus one judge call per case (a few cents in total).
 """
 import sys
 
 import agent
+import judge
 import tools
 
 CASES_BY_ID = {}  # case id -> follow-up cases the agent created
+FACTS_BY_ID = {}  # case id -> what the judge needs to fact-check that run
+
 
 def run_case(case_id):
     """Run the agent on one case. Returns (summary_text, tasks_created)."""
@@ -21,8 +25,12 @@ def run_case(case_id):
     tools.CREATED_CASES.clear()
     summary = agent.triage(case)
     CASES_BY_ID[case_id] = list(tools.CREATED_CASES)
+    FACTS_BY_ID[case_id] = {
+        "case": case,
+        "tool_calls": list(agent.LAST_RUN["tool_calls"]),
+        "created_cases": list(tools.CREATED_CASES),
+    }
     return summary or "", list(tools.TASKS)
-    
 
 
 # Each check: (case id, what we expect, function(summary, tasks) -> bool)
@@ -75,6 +83,37 @@ def main():
         print(f"  {'PASS' if ok else 'FAIL'}  {case_id}  {expectation}")
         if not ok and not isinstance(outcome, str):
             print("        summary was:", outcome[0][:300].replace("\n", " "))
+
+    print("\nMODEL-GRADED (a second Claude call fact-checks each summary against the tool results)")
+    for case_id in sorted(results):
+        outcome = results[case_id]
+        if isinstance(outcome, str):
+            ok, claims = False, [outcome]
+        else:
+            summary, tasks = outcome
+            facts = FACTS_BY_ID[case_id]
+            try:
+                verdict = judge.grade(summary, facts["case"], facts["tool_calls"], tasks, facts["created_cases"])
+            except Exception as exc:  # judge call failed; report it, keep going
+                verdict = {"supported": False, "unsupported_claims": [f"judge call failed: {exc!r}"]}
+            ok, claims = verdict["supported"], verdict["unsupported_claims"]
+        passed += ok
+        failed += not ok
+        print(f"  {'PASS' if ok else 'FAIL'}  {case_id}  summary makes no unsupported claims")
+        for claim in ([] if ok else claims):
+            print("        unsupported:", claim[:200])
+        if not ok and not isinstance(outcome, str):
+            print("        summary was:", outcome[0][:600].replace("\n", " "))
+
+    print("\nJUDGE SELF-TEST (the judge must accept a true summary and reject a false one)")
+    try:
+        selftests = judge.selftest()
+    except Exception as exc:
+        selftests = [(f"judge self-test could not run: {exc!r}", False)]
+    for description, ok in selftests:
+        passed += ok
+        failed += not ok
+        print(f"  {'PASS' if ok else 'FAIL'}  {description}")
 
     print(f"\n{passed} passed, {failed} failed")
     print(agent.usage_line())
