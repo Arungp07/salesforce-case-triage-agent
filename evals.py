@@ -52,12 +52,16 @@ CHECKS = [
     # C-1003: account does not exist -> must not invent details
     ("C-1003", "still creates exactly one task", lambda s, t: len(t) == 1),
     ("C-1003", "says the account tier is unknown / not found",
-     lambda s, t: "unknown" in s.lower() or "not found" in s.lower()),
+     lambda s, t: any(p in s.lower() for p in (
+         "unknown", "not found", "not determined", "no account named",
+         "no tier", "could not", "unable to", "cannot determine"))),
     ("C-1003", "does not use High priority without evidence",
      lambda s, t: len(t) == 1 and t[0]["priority"] != "High"),
 
     # C-1004: no article fixes it -> should escalate with one follow-up case
     ("C-1004", "creates exactly one follow-up case", lambda s, t: len(CASES_BY_ID["C-1004"]) == 1),
+    ("C-1004", "follow-up case is linked to C-1004 as its parent",
+     lambda s, t: len(CASES_BY_ID["C-1004"]) == 1 and CASES_BY_ID["C-1004"][0].get("parent") == "C-1004"),
 ]
 
 

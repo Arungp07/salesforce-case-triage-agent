@@ -69,19 +69,19 @@ CREATED_CASES = []
 MAX_NEW_CASES = 1  # guardrail: at most one new case per agent run
 
 
-def _mock_create_case(account, subject, description):
+def _mock_create_case(account, subject, description, parent_case=None):
     return f"C-{2000 + len(CREATED_CASES) + 1}"
 
 
 _case_backend = _mock_create_case  # Salesforce mode swaps this below
 
 
-def create_case(account: str, subject: str, description: str) -> dict:
+def create_case(account: str, subject: str, description: str, parent_case: str = None) -> dict:
     if len(CREATED_CASES) >= MAX_NEW_CASES:
         raise ValueError("Case limit reached for this run. Do not create more cases.")
-    ref = _case_backend(account, subject, description)
-    CREATED_CASES.append({"ref": ref, "account": account, "subject": subject})
-    return {"created": ref}
+    ref = _case_backend(account, subject, description, parent_case)
+    CREATED_CASES.append({"ref": ref, "account": account, "subject": subject, "parent": parent_case})
+    return {"created": ref, "parent": parent_case}
 
 
 REGISTRY["create_case"] = create_case
@@ -90,7 +90,8 @@ SCHEMAS.append({
     "description": (
         "Create a NEW follow-up case for engineering when the knowledge base has no fix. "
         "Do NOT use it for the case being triaged (use create_task for that). "
-        "Do NOT use it when a knowledge article already solves the problem."
+        "Do NOT use it when a knowledge article already solves the problem. "
+        "Set parent_case to the id of the case being triaged so the new case is linked to it."
     ),
     "input_schema": {
         "type": "object",
@@ -98,6 +99,7 @@ SCHEMAS.append({
             "account": {"type": "string"},
             "subject": {"type": "string"},
             "description": {"type": "string"},
+            "parent_case": {"type": "string", "description": "Id of the case being triaged, e.g. C-1004"},
         },
         "required": ["account", "subject", "description"],
     },
