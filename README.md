@@ -6,7 +6,7 @@ A small agent built with Python and the Claude API. Given a support case, Claude
 ## Features
 - Claude tool-use loop with a step limit
 - Logs every step; tool failures go back to the model so it can recover
-- Eval harness (12 checks across 4 cases)
+- Eval harness: 18 checks (12 rule-based, 4 model-graded, 2 self-tests for the judge)
 - Token usage and cost tracking per run
 - Mock data or a real Salesforce org
 - Retrieval over a vector database (Chroma), measured against keyword search
@@ -52,6 +52,8 @@ Every model call, tool call and result is written to `agent.log`.
 - `mcp_server.py` - MCP server exposing the agent's tools
 - `mcp_client_test.py` - small client that lists and calls the server's tools
 - `mcp_evals.py` - evals for the MCP server (no API calls)
+- `judge.py` - LLM judge that fact-checks agent summaries against tool results
+- `trace_report.py` - reads run traces: cost, latency and tool errors (no API calls)
 
 ## Example runs
 
@@ -67,6 +69,12 @@ Terminal output of agent runs: each tool call, the final triage summary and the 
 - Claude decides which tools to call; my code runs them and returns the results in a loop with a step limit.
 - Tool failures are returned to the model as errors, not raised, so the agent can recover (see the C-1003 run).
 - Logging every step makes the agent's decisions easy to debug.
+
+## Tracing and evals
+
+Every run appends structured events to `traces/traces.jsonl` (model calls, tool calls, cost, latency). `python trace_report.py` summarises them.
+
+`evals.py` has rule-based checks plus model-graded checks: a second Claude call fact-checks each summary against what the tools actually returned. The judge is itself tested on a true and a false summary. The judge is a model, so it can be wrong or inconsistent; one check flipped between two runs of identical code.
 
 ## Limitations
 - Knowledge search is simple keyword matching (RAG is next)
