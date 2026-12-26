@@ -62,6 +62,7 @@ CHECKS = [
 
 
 def main():
+    agent.require_api_key()  # fail fast with a clear message instead of 18 silent failures
     results = {}  # case id -> (summary, tasks) or an error string
     for case_id in sorted({c[0] for c in CHECKS}):
         print(f"Running {case_id} ...")

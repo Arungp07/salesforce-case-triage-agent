@@ -43,6 +43,16 @@ def cost_usd(input_tokens: int, output_tokens: int) -> float:
     return (input_tokens * PRICE_IN + output_tokens * PRICE_OUT) / 1_000_000
 
 
+def require_api_key() -> None:
+    """Stop with a clear message if the API key is missing, before any run starts."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit(
+            "ANTHROPIC_API_KEY is not set, so nothing was run.\n"
+            'PowerShell, this window only:  $env:ANTHROPIC_API_KEY = "your-key"\n'
+            'PowerShell, permanently:       setx ANTHROPIC_API_KEY "your-key"  (then reopen the terminal)'
+        )
+
+
 def usage_line() -> str:
     cost = cost_usd(USAGE["input"], USAGE["output"])
     return (f"Usage: {USAGE['calls']} API calls, {USAGE['input']} input tokens, "
@@ -143,6 +153,7 @@ def triage(case: dict) -> str:
 
 
 if __name__ == "__main__":
+    require_api_key()
     case_id = sys.argv[1] if len(sys.argv) > 1 else "C-1001"
     case = next((c for c in tools.DATA["cases"] if c["id"] == case_id), None)
     if case is None:
