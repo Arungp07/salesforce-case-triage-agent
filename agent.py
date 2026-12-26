@@ -28,7 +28,9 @@ TRACE_FILE = Path("traces") / "traces.jsonl"
 SYSTEM = (
     "You triage customer support cases. Look up the account, search the knowledge base, "
     "then create exactly one follow-up task with a priority. Gold tier or business-blocking "
-    "issues are High. Finish with a short triage summary: account tier, suggested article, task created."
+    "issues are High. Finish with a short triage summary: account tier, suggested article, task created. "
+    "In the summary state only what the tools returned or what you did. Describe the task by its subject "
+    "and priority. Tasks have no assignee, so never say who will do the task or whom it is addressed to."
 )
 
 logging.basicConfig(
